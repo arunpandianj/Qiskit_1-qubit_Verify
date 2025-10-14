@@ -1,0 +1,528 @@
+{
+  "cells": [
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Mx6284lurNt1",
+        "outputId": "462e148b-045a-4ab6-c60d-de13c7d1f7cb"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Requirement already satisfied: qiskit in c:\\users\\cvars\\appdata\\local\\packages\\pythonsoftwarefoundation.python.3.11_qbz5n2kfra8p0\\localcache\\local-packages\\python311\\site-packages (2.2.1)\n",
+            "Requirement already satisfied: qiskit-aer in c:\\users\\cvars\\appdata\\local\\packages\\pythonsoftwarefoundation.python.3.11_qbz5n2kfra8p0\\localcache\\local-packages\\python311\\site-packages (0.17.2)\n",
+            "Requirement already satisfied: rustworkx>=0.15.0 in c:\\users\\cvars\\appdata\\local\\packages\\pythonsoftwarefoundation.python.3.11_qbz5n2kfra8p0\\localcache\\local-packages\\python311\\site-packages (from qiskit) (0.17.1)\n",
+            "Requirement already satisfied: numpy<3,>=1.17 in c:\\users\\cvars\\appdata\\local\\packages\\pythonsoftwarefoundation.python.3.11_qbz5n2kfra8p0\\localcache\\local-packages\\python311\\site-packages (from qiskit) (2.3.3)\n",
+            "Requirement already satisfied: scipy>=1.5 in c:\\users\\cvars\\appdata\\local\\packages\\pythonsoftwarefoundation.python.3.11_qbz5n2kfra8p0\\localcache\\local-packages\\python311\\site-packages (from qiskit) (1.16.2)\n",
+            "Requirement already satisfied: dill>=0.3 in c:\\users\\cvars\\appdata\\local\\packages\\pythonsoftwarefoundation.python.3.11_qbz5n2kfra8p0\\localcache\\local-packages\\python311\\site-packages (from qiskit) (0.4.0)\n",
+            "Requirement already satisfied: stevedore>=3.0.0 in c:\\users\\cvars\\appdata\\local\\packages\\pythonsoftwarefoundation.python.3.11_qbz5n2kfra8p0\\localcache\\local-packages\\python311\\site-packages (from qiskit) (5.5.0)\n",
+            "Requirement already satisfied: typing-extensions in c:\\users\\cvars\\appdata\\local\\packages\\pythonsoftwarefoundation.python.3.11_qbz5n2kfra8p0\\localcache\\local-packages\\python311\\site-packages (from qiskit) (4.15.0)\n",
+            "Requirement already satisfied: psutil>=5 in c:\\users\\cvars\\appdata\\local\\packages\\pythonsoftwarefoundation.python.3.11_qbz5n2kfra8p0\\localcache\\local-packages\\python311\\site-packages (from qiskit-aer) (7.1.0)\n",
+            "Requirement already satisfied: python-dateutil>=2.8.0 in c:\\users\\cvars\\appdata\\local\\packages\\pythonsoftwarefoundation.python.3.11_qbz5n2kfra8p0\\localcache\\local-packages\\python311\\site-packages (from qiskit-aer) (2.9.0.post0)\n",
+            "Requirement already satisfied: six>=1.5 in c:\\users\\cvars\\appdata\\local\\packages\\pythonsoftwarefoundation.python.3.11_qbz5n2kfra8p0\\localcache\\local-packages\\python311\\site-packages (from python-dateutil>=2.8.0->qiskit-aer) (1.17.0)\n"
+          ]
+        },
+        {
+          "name": "stderr",
+          "output_type": "stream",
+          "text": [
+            "\n",
+            "[notice] A new release of pip is available: 24.0 -> 25.2\n",
+            "[notice] To update, run: C:\\Users\\cvars\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe -m pip install --upgrade pip\n"
+          ]
+        }
+      ],
+      "source": [
+        "!pip install qiskit qiskit-aer --upgrade"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 2,
+      "metadata": {
+        "id": "gI17i0yhrQgz"
+      },
+      "outputs": [],
+      "source": [
+        "from qiskit import QuantumCircuit, transpile\n",
+        "from qiskit_aer import AerSimulator"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 3,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "VPOwLacGrCdU",
+        "outputId": "f4c8089f-4da5-41d7-fbc4-631a658f9c64"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Qiskit AerSimulator test (Qiskit 2.x)\n",
+            "Circuit:\n",
+            "        ┌───┐ ░ ┌─┐\n",
+            "     q: ┤ H ├─░─┤M├\n",
+            "        └───┘ ░ └╥┘\n",
+            "   c: 1/═════════╬═\n",
+            "                 ║ \n",
+            "meas: 1/═════════╩═\n",
+            "                 0 \n",
+            "Counts: {'0 0': 477, '1 0': 547}\n"
+          ]
+        }
+      ],
+      "source": [
+        "# Verify Qiskit 2.x and AerSimulator\n",
+        "\n",
+        "print(\"Qiskit AerSimulator test (Qiskit 2.x)\")\n",
+        "\n",
+        "# simple circuit: create superposition and measure\n",
+        "qc = QuantumCircuit(1, 1)\n",
+        "qc.h(0)\n",
+        "qc.measure_all()\n",
+        "\n",
+        "print(\"Circuit:\")\n",
+        "print(qc.draw())\n",
+        "\n",
+        "# run on AerSimulator\n",
+        "sim = AerSimulator()\n",
+        "# compile/transpile for the simulator\n",
+        "tqc = transpile(qc, sim)\n",
+        "job = sim.run(tqc, shots=1024)\n",
+        "result = job.result()\n",
+        "counts = result.get_counts()\n",
+        "print(\"Counts:\", counts)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 4,
+      "metadata": {
+        "id": "qqoYIqRHXDW3"
+      },
+      "outputs": [],
+      "source": [
+        "#Task 1"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 5,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "5VZFgDIRXDyK",
+        "outputId": "c10cf57e-821b-4471-a90e-1235540e4c72"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Qiskit AerSimulator test (Qiskit 2.x)\n",
+            "Circuit:\n",
+            "        ┌───┐ ░ ┌─┐\n",
+            "     q: ┤ H ├─░─┤M├\n",
+            "        └───┘ ░ └╥┘\n",
+            "   c: 1/═════════╬═\n",
+            "                 ║ \n",
+            "meas: 1/═════════╩═\n",
+            "                 0 \n",
+            "Counts: {'1 0': 9, '0 0': 1}\n"
+          ]
+        }
+      ],
+      "source": [
+        "print(\"Qiskit AerSimulator test (Qiskit 2.x)\")\n",
+        "\n",
+        "qc = QuantumCircuit(1, 1)\n",
+        "qc.h(0)\n",
+        "qc.measure_all()\n",
+        "\n",
+        "print(\"Circuit:\")\n",
+        "print(qc.draw())\n",
+        "\n",
+        "sim = AerSimulator()\n",
+        "tqc = transpile(qc, sim)\n",
+        "job = sim.run(tqc, shots=10)\n",
+        "result = job.result()\n",
+        "counts = result.get_counts()\n",
+        "print(\"Counts:\", counts)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 6,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "pGl34B43XD2Q",
+        "outputId": "0794a59b-b140-4110-d1c7-eeb7a0023381"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Qiskit AerSimulator test (Qiskit 2.x)\n",
+            "Circuit:\n",
+            "        ┌───┐ ░ ┌─┐\n",
+            "     q: ┤ H ├─░─┤M├\n",
+            "        └───┘ ░ └╥┘\n",
+            "   c: 1/═════════╬═\n",
+            "                 ║ \n",
+            "meas: 1/═════════╩═\n",
+            "                 0 \n",
+            "Counts: {'0 0': 478, '1 0': 522}\n"
+          ]
+        }
+      ],
+      "source": [
+        "print(\"Qiskit AerSimulator test (Qiskit 2.x)\")\n",
+        "\n",
+        "qc = QuantumCircuit(1, 1)\n",
+        "qc.h(0)\n",
+        "qc.measure_all()\n",
+        "\n",
+        "print(\"Circuit:\")\n",
+        "print(qc.draw())\n",
+        "\n",
+        "sim = AerSimulator()\n",
+        "tqc = transpile(qc, sim)\n",
+        "job = sim.run(tqc, shots=1000)\n",
+        "result = job.result()\n",
+        "counts = result.get_counts()\n",
+        "print(\"Counts:\", counts)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 7,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "mBTXv0JSXD8R",
+        "outputId": "16fed5e0-bad2-456d-ac81-2fa47da5272c"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Qiskit AerSimulator test (Qiskit 2.x)\n",
+            "Circuit:\n",
+            "        ┌───┐ ░ ┌─┐\n",
+            "     q: ┤ H ├─░─┤M├\n",
+            "        └───┘ ░ └╥┘\n",
+            "   c: 1/═════════╬═\n",
+            "                 ║ \n",
+            "meas: 1/═════════╩═\n",
+            "                 0 \n",
+            "Counts: {'0 0': 5007, '1 0': 4993}\n"
+          ]
+        }
+      ],
+      "source": [
+        "print(\"Qiskit AerSimulator test (Qiskit 2.x)\")\n",
+        "\n",
+        "qc = QuantumCircuit(1, 1)\n",
+        "qc.h(0)\n",
+        "qc.measure_all()\n",
+        "\n",
+        "print(\"Circuit:\")\n",
+        "print(qc.draw())\n",
+        "\n",
+        "sim = AerSimulator()\n",
+        "tqc = transpile(qc, sim)\n",
+        "job = sim.run(tqc, shots=10000)\n",
+        "result = job.result()\n",
+        "counts = result.get_counts()\n",
+        "print(\"Counts:\", counts)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 8,
+      "metadata": {
+        "id": "5mrs5zk8XEEQ"
+      },
+      "outputs": [],
+      "source": [
+        "#Task 2"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 9,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "h1nmxkCJXELm",
+        "outputId": "f8491a2f-1df4-45ad-c584-2af3ac1f85e6"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Qiskit AerSimulator test (Qiskit 2.x)\n",
+            "Circuit:\n",
+            "        ┌───┐ ░ ┌─┐   \n",
+            "   q_0: ┤ H ├─░─┤M├───\n",
+            "        ├───┤ ░ └╥┘┌─┐\n",
+            "   q_1: ┤ H ├─░──╫─┤M├\n",
+            "        └───┘ ░  ║ └╥┘\n",
+            "   c: 2/═════════╬══╬═\n",
+            "                 ║  ║ \n",
+            "meas: 2/═════════╩══╩═\n",
+            "                 0  1 \n",
+            "Counts: {'11 00': 257, '01 00': 238, '10 00': 271, '00 00': 258}\n"
+          ]
+        }
+      ],
+      "source": [
+        "print(\"Qiskit AerSimulator test (Qiskit 2.x)\")\n",
+        "\n",
+        "qc = QuantumCircuit(2,2)\n",
+        "qc.h(0)\n",
+        "qc.h(1)\n",
+        "qc.measure_all()\n",
+        "\n",
+        "print(\"Circuit:\")\n",
+        "print(qc.draw())\n",
+        "\n",
+        "sim = AerSimulator()\n",
+        "tqc = transpile(qc, sim)\n",
+        "job = sim.run(tqc, shots=1024)\n",
+        "result = job.result()\n",
+        "counts = result.get_counts()\n",
+        "print(\"Counts:\", counts)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 10,
+      "metadata": {
+        "id": "i1ECCpFzXQst"
+      },
+      "outputs": [],
+      "source": [
+        "#Task 3"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {},
+      "outputs": [],
+      "source": []
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 11,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "leBe4MQ-XQnK",
+        "outputId": "8000d828-5553-4d24-f3df-7cd2b9e7e403"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Qiskit AerSimulator test (Qiskit 2.x)\n",
+            "Circuit:\n",
+            "        ┌───┐      ░ ┌─┐   \n",
+            "   q_0: ┤ H ├──■───░─┤M├───\n",
+            "        └───┘┌─┴─┐ ░ └╥┘┌─┐\n",
+            "   q_1: ─────┤ X ├─░──╫─┤M├\n",
+            "             └───┘ ░  ║ └╥┘\n",
+            "   c: 2/══════════════╬══╬═\n",
+            "                      ║  ║ \n",
+            "meas: 2/══════════════╩══╩═\n",
+            "                      0  1 \n",
+            "Counts: {'11 00': 504, '00 00': 520}\n"
+          ]
+        }
+      ],
+      "source": [
+        "print(\"Qiskit AerSimulator test (Qiskit 2.x)\")\n",
+        "\n",
+        "qc = QuantumCircuit(2,2)\n",
+        "qc.h(0)\n",
+        "qc.cx(0, 1)\n",
+        "qc.measure_all()\n",
+        "\n",
+        "print(\"Circuit:\")\n",
+        "print(qc.draw())\n",
+        "\n",
+        "sim = AerSimulator()\n",
+        "tqc = transpile(qc, sim)\n",
+        "job = sim.run(tqc, shots=1024)\n",
+        "result = job.result()\n",
+        "counts = result.get_counts()\n",
+        "print(\"Counts:\", counts)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 12,
+      "metadata": {
+        "id": "Zzt_-VL1XQkR"
+      },
+      "outputs": [],
+      "source": [
+        "#Task 4"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 13,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "wWSav_fCXQgZ",
+        "outputId": "6492d15a-9b76-42b3-b966-b50fba42ff56"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Qiskit AerSimulator test (Qiskit 2.x)\n",
+            "Circuit:\n",
+            "        ┌───┐ ░ ┌─┐\n",
+            "     q: ┤ X ├─░─┤M├\n",
+            "        └───┘ ░ └╥┘\n",
+            "   c: 1/═════════╬═\n",
+            "                 ║ \n",
+            "meas: 1/═════════╩═\n",
+            "                 0 \n",
+            "Counts: {'1 0': 1024}\n"
+          ]
+        }
+      ],
+      "source": [
+        "print(\"Qiskit AerSimulator test (Qiskit 2.x)\")\n",
+        "\n",
+        "qc = QuantumCircuit(1,1)\n",
+        "qc.x(0)\n",
+        "qc.measure_all()\n",
+        "\n",
+        "print(\"Circuit:\")\n",
+        "print(qc.draw())\n",
+        "\n",
+        "sim = AerSimulator()\n",
+        "tqc = transpile(qc, sim)\n",
+        "job = sim.run(tqc, shots=1024)\n",
+        "result = job.result()\n",
+        "counts = result.get_counts()\n",
+        "print(\"Counts:\", counts)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 14,
+      "metadata": {
+        "id": "8U3ROKAKXQUk"
+      },
+      "outputs": [],
+      "source": [
+        "#Task 5"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 15,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Svk__qKQZPdc",
+        "outputId": "91a223b7-60c1-492a-f6e8-4f8af2601468"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Qiskit AerSimulator test (Qiskit 2.x)\n",
+            "Circuit:\n",
+            "        ┌───┐ ░ ┌─┐      \n",
+            "   q_0: ┤ H ├─░─┤M├──────\n",
+            "        ├───┤ ░ └╥┘┌─┐   \n",
+            "   q_1: ┤ H ├─░──╫─┤M├───\n",
+            "        ├───┤ ░  ║ └╥┘┌─┐\n",
+            "   q_2: ┤ H ├─░──╫──╫─┤M├\n",
+            "        └───┘ ░  ║  ║ └╥┘\n",
+            "   c: 3/═════════╬══╬══╬═\n",
+            "                 ║  ║  ║ \n",
+            "meas: 3/═════════╩══╩══╩═\n",
+            "                 0  1  2 \n",
+            "Counts: {'000 000': 140, '001 000': 141, '100 000': 138, '101 000': 126, '011 000': 105, '010 000': 136, '111 000': 124, '110 000': 114}\n"
+          ]
+        }
+      ],
+      "source": [
+        "print(\"Qiskit AerSimulator test (Qiskit 2.x)\")\n",
+        "\n",
+        "qc = QuantumCircuit(3,3)\n",
+        "qc.h(0)\n",
+        "qc.h(1)\n",
+        "qc.h(2)\n",
+        "qc.measure_all()\n",
+        "\n",
+        "print(\"Circuit:\")\n",
+        "print(qc.draw())\n",
+        "\n",
+        "sim = AerSimulator()\n",
+        "tqc = transpile(qc, sim)\n",
+        "job = sim.run(tqc, shots=1024)\n",
+        "result = job.result()\n",
+        "counts = result.get_counts()\n",
+        "print(\"Counts:\", counts)"
+      ]
+    }
+  ],
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "display_name": "Python 3",
+      "name": "python3"
+    },
+    "language_info": {
+      "codemirror_mode": {
+        "name": "ipython",
+        "version": 3
+      },
+      "file_extension": ".py",
+      "mimetype": "text/x-python",
+      "name": "python",
+      "nbconvert_exporter": "python",
+      "pygments_lexer": "ipython3",
+      "version": "3.11.9"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 0
+}
